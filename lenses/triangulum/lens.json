@@ -1,0 +1,19 @@
+{
+  "id": "triangulum",
+  "name": "Triangulum",
+  "symbol": "triangle",
+  "tagline": "Six quick tools for words, ideas and everyday problems.",
+  "summary": "Type a line, get an answer in seconds. Triangulum runs on Puck, yay's fastest brain, and looks things up on the web when a tool needs facts.",
+  "brain": "Puck · LFM2.5 8B-A1B · about 180 tokens a second, the fastest of yay's eight brains",
+  "privacy": "Puck thinks on this Mac. The quote, word, tool fetcher and fact check tools search the web, which sends the search query to Exa.",
+  "script": "triangulum.py",
+  "port": 8765,
+  "tools": [
+    { "name": "Special quotes from Puck", "detail": "Say what you're doing. A coin flip picks a real quote found on the web, with its source, or one Puck makes up and signs." },
+    { "name": "Next step", "detail": "Say what you're stuck on and get three tiny next steps, the first doable right now." },
+    { "name": "Word triangle", "detail": "One word in: its origin from a web search with a link, its denotation and its connotation." },
+    { "name": "Name it", "detail": "Describe a project or app and get five names, each with what it means." },
+    { "name": "Tool fetcher", "detail": "Describe a problem and get three to five tools from a web search, each with a reason and a link to its own site." },
+    { "name": "Fact check", "detail": "Paste a claim and get a verdict judged only from web search results, with a source." }
+  ]
+}

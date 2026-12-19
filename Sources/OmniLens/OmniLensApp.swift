@@ -1,4 +1,5 @@
 import AppKit
+import OmniLensCore
 import SwiftUI
 
 @main
@@ -41,7 +42,7 @@ struct RootView: View {
             List(selection: $model.page) {
                 Label("Home", systemImage: "house").tag(Page.home)
                 Section("Lenses") {
-                    ForEach(Lens.all) { lens in
+                    ForEach(model.lenses) { lens in
                         Label(lens.name, systemImage: lens.symbol).tag(Page.lens(lens.id))
                     }
                 }
@@ -52,6 +53,8 @@ struct RootView: View {
             case .lens(let id):
                 if let server = model.servers[id] {
                     LensView(server: server).id(id)  // one view per lens, so its .task runs when you switch lenses
+                } else {
+                    HomeView()  // its folder went away between checks
                 }
             case .home, nil:
                 HomeView()

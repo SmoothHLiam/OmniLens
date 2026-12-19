@@ -7,7 +7,7 @@
 To make your own lens from it:
   1. Copy this folder into yay's folder and rename it and this file, e.g. yay/mylens/mylens.py.
   2. Change NAME, PORT and BRAIN below, then the prompt and the page.
-  3. Add your lens to Lens.all in OmniLens (see the README) and rebuild.
+  3. Change lens.json to match, then reopen OmniLens, which lists every folder in yay's folder that has one.
 Uses only Python's standard library and yay.py from the folder above.
 """
 import json, os, re, subprocess, sys, threading, time, urllib.error, urllib.request

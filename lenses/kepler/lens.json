@@ -1,0 +1,17 @@
+{
+  "id": "kepler",
+  "name": "Kepler",
+  "symbol": "scope",
+  "tagline": "Four tools for understanding a picture, a topic or your own reasoning.",
+  "summary": "Show it a screenshot, diagram, chart or photo, or name a topic, and Kepler explains it step by step, teaches it from what you already know, quizzes you or checks your working. It runs on Somnium, yay's teacher brain, which reads images.",
+  "brain": "Somnium · Gemma 4 12B · about 30 tokens a second, reads images",
+  "privacy": "Somnium thinks on this Mac and Kepler does no web search, so nothing you type or upload leaves this Mac.",
+  "script": "kepler.py",
+  "port": 8766,
+  "tools": [
+    { "name": "Explain this picture", "detail": "Choose or drop a png, jpg, gif or webp image under 10 MB, ask an optional question, and get a step-by-step explanation in plain words." },
+    { "name": "Teach me", "detail": "Say a topic and what you already know. Get a short lesson that builds from there, with one analogy and one question to check you understood." },
+    { "name": "Quiz me", "detail": "Name a topic and get three questions, each answer hidden until you open it." },
+    { "name": "Check my reasoning", "detail": "Paste a problem and your answer. Somnium says whether it's right, where the reasoning went wrong and why, with the correct working." }
+  ]
+}

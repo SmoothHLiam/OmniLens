@@ -16,12 +16,33 @@ enum Page: Hashable {
 final class AppModel: ObservableObject {
     @Published var yay: YayStatus = .checking
     @Published var page: Page? = .home
-    let servers: [String: LensServer] = Dictionary(uniqueKeysWithValues: Lens.all.map { ($0.id, LensServer(lens: $0)) })
+    @Published private(set) var lenses: [Lens] = []
+    @Published private(set) var problems: [LensProblem] = []
+    private(set) var servers: [String: LensServer] = [:]
 
-    /// The boot check: run when OmniLens opens, and again from "Check again".
+    /// The boot check: run when OmniLens opens, and again from "Check again". Finding yay also finds the lenses in its folder.
     func checkYay() async {
         yay = .checking
-        yay = await Task.detached { locateYay() }.value.map(YayStatus.found) ?? .missing
+        // off the main thread: reading yay's folder can wait on macOS asking for access to it
+        let (install, found) = await Task.detached {
+            let install = locateYay()
+            return (install, install.map { findLenses(in: $0.folder) })
+        }.value
+        if let found {
+            show(found.lenses)
+            problems = found.problems
+        }
+        yay = install.map(YayStatus.found) ?? .missing
+    }
+
+    /// Lenses that haven't changed keep their server and page; the rest are stopped.
+    private func show(_ found: [Lens]) {
+        let old = servers
+        servers = Dictionary(uniqueKeysWithValues: found.map { lens in
+            (lens.id, old[lens.id].flatMap { $0.lens == lens ? $0 : nil } ?? LensServer(lens: lens))
+        })
+        for (id, server) in old where servers[id] !== server { server.stop() }
+        lenses = found
     }
 
     func stopAll() {

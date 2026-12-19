@@ -3,7 +3,7 @@
 A Mac app of small AI tools that run on your own Mac. Each tool set is a **lens**. Every lens is powered by one of the local brains of [yay](https://github.com/SmoothHLiam/yay), a terminal assistant that runs models through [LM Studio](https://lmstudio.ai). The thinking happens on-device, and each lens tells you exactly what, if anything, leaves your Mac.
 
 OmniLens is built to be made your own:
-- **Write a lens** for whatever you need. A lens is one Python file, and the [starter lens](lenses/starter/starter.py) works as soon as you copy it.
+- **Write a lens** for whatever you need. A lens is a folder with one Python file and a short `lens.json`, and the [starter lens](lenses/starter/) works as soon as you copy it into yay's folder.
 - **Share your lens** with everyone through this repo.
 - **Fork OmniLens** into your own version, with your own lenses, name and look.
 
@@ -52,6 +52,7 @@ A lens is a tool set you design: a page with one or more tools, run by the yay b
 - **Tools as `POST /api/<tool>`.** Each one takes what the person typed and returns the answer as text.
 - **Runs one model call at a time**, on a threaded server, so the page stays responsive while the brain works.
 - **Exits when OmniLens does.** OmniLens passes its process ID as `OMNILENS_PID`, and the lens checks for it every 2 seconds.
+- **A `lens.json` beside the Python file.** It tells OmniLens the lens's name, port, tools and what leaves the Mac. OmniLens lists every folder in yay's folder that has one.
 - **A `--selftest`** that checks the lens without a model.
 
 ### Build one in five steps
@@ -99,28 +100,33 @@ A lens is a tool set you design: a page with one or more tools, run by the yay b
 
    Then open http://127.0.0.1:8771. The selftest checks that the title starts with `NAME` and that every tool has a form.
 
-5. **Add it to OmniLens.** Add an entry to `Lens.all` in [Sources/OmniLens/Lens.swift](Sources/OmniLens/Lens.swift), then rebuild with `./build.sh`. The homepage and sidebar list lenses in the order of `Lens.all`.
+5. **Add a `lens.json`.** The starter's copy is already in your folder. Change it to describe your lens:
 
-   ```swift
-   static let haiku = Lens(
-       id: "haiku",
-       name: "Haiku",
-       symbol: "leaf",  // any SF Symbol name, shown in the sidebar
-       tagline: "A haiku about anything.",
-       summary: "Name a thing, a feeling or a moment and get a haiku about it.",
-       brain: "Puck · LFM2.5 8B-A1B · about 180 tokens a second",
-       privacy: "Puck thinks on this Mac and Haiku does no web search, so nothing you type leaves this Mac.",
-       script: "haiku/haiku.py",  // inside yay's folder
-       port: 8771,
-       tools: [
-           Tool(name: "Haiku", detail: "Name anything and get three lines about it."),
-       ]
-   )
-
-   static let all = [triangulum, kepler, haiku]
+   ```json
+   {
+     "id": "haiku",
+     "name": "Haiku",
+     "symbol": "leaf",
+     "tagline": "A haiku about anything.",
+     "summary": "Name a thing, a feeling or a moment and get a haiku about it.",
+     "brain": "Puck · LFM2.5 8B-A1B · about 180 tokens a second",
+     "privacy": "Puck thinks on this Mac and Haiku does no web search, so nothing you type leaves this Mac.",
+     "script": "haiku.py",
+     "port": 8771,
+     "tools": [
+       { "name": "Haiku", "detail": "Name anything and get three lines about it." }
+     ]
+   }
    ```
 
-   Lenses are compiled into the app, so adding one means rebuilding OmniLens.
+   Then reopen OmniLens, or press **Check Again** on its homepage. There's nothing to rebuild. This needs OmniLens 1.1 or newer.
+
+   - Every field is required. `name` and `port` must match `NAME` and `PORT` in your Python file.
+   - `id` is lowercase letters, digits, hyphens and underscores, and no two lenses can share an `id` or a `port`.
+   - `symbol` is any [SF Symbol](https://developer.apple.com/sf-symbols/) name, shown in the sidebar.
+   - `script` is the Python file's path inside your lens's folder.
+
+   If something in `lens.json` is wrong, the homepage names the folder and says what to fix. Triangulum and Kepler are listed first, then the other lenses by name.
 
 ### Pick a brain
 
@@ -160,8 +166,7 @@ Pick any other free port for yours. If you share your lens here, add it to this 
 ## Share your lens
 
 Open a pull request that adds:
-- your lens folder under `lenses/`,
-- its entry in `Lens.all`,
+- your lens folder under `lenses/`, with its `lens.json`,
 - a short section and a screenshot in this README,
 - its row in the ports table.
 
@@ -174,13 +179,15 @@ Before you send it, check:
 - [ ] Model output is shown as text, or escaped if it must be HTML.
 - [ ] The port is free in the table above.
 
-You can also keep your lens in your own repository. Anyone can use it by copying the folder into their yay folder and adding your `Lens.all` entry.
+You can also keep your lens in your own repository. Anyone can use it by copying the folder into their yay folder and reopening OmniLens.
+
+A lens is a program that runs with your access to your Mac, so read the code of any lens you get from someone else before you open it.
 
 ## Make your own OmniLens
 
 Fork this repo to make a version that's yours. You might want only the lenses you use, a different name, or a different look.
 
-- **Choose your lenses:** list them in `Lens.all`, in the order you want. A lens you remove from the list is simply not shown.
+- **Choose your lenses:** OmniLens shows the lens folders that are in your yay folder, so no code changes are needed. The order is set in `findLenses` in [Sources/OmniLensCore/Lens.swift](Sources/OmniLensCore/Lens.swift).
 - **Change the look:** colours and corner radius live in [Sources/OmniLens/Theme.swift](Sources/OmniLens/Theme.swift). The icon is drawn by [tools/make-icon.swift](tools/make-icon.swift). [DESIGN.md](DESIGN.md) says why things look the way they do; update it to match your choices.
 - **Install it beside OmniLens without replacing it:**
   - Change `CFBundleIdentifier` in [Info.plist](Info.plist), e.g. to `com.yourname.mylens`. Without that, macOS treats your version as OmniLens.
@@ -219,9 +226,11 @@ OmniLens checks for yay every time it opens. It looks for the `yay` command in `
    cp -R OmniLens/lenses/triangulum OmniLens/lenses/kepler yay/
    ```
 
+   **Updating from 1.0?** Run `git pull` in your OmniLens clone and copy them again. OmniLens 1.1 only lists folders with a `lens.json`, which the 1.0 lenses didn't have.
+
 3. **Download the two brains once**, from inside yay. Run `yay`, type `/model puck`, then `/model somnium`. yay shows each download's size and asks first. A lens opened from OmniLens can't answer that question, so it won't download a brain for you.
 
-4. **Install OmniLens.** Download `OmniLens-1.0.dmg` from [Releases](https://github.com/SmoothHLiam/OmniLens/releases), open it and drag OmniLens into Applications.
+4. **Install OmniLens.** Download `OmniLens-1.1.dmg` from [Releases](https://github.com/SmoothHLiam/OmniLens/releases), open it and drag OmniLens into Applications.
 
    OmniLens is ad-hoc signed and not notarized by Apple, so the first time you open it macOS says it can't check it for malware. Open **System Settings → Privacy & Security**, scroll down to the message about OmniLens and click **Open Anyway**. Alternatively, clear the download flag yourself:
 
@@ -229,9 +238,12 @@ OmniLens checks for yay every time it opens. It looks for the `yay` command in `
    xattr -dr com.apple.quarantine /Applications/OmniLens.app
    ```
 
+   If your yay folder is inside Documents, Desktop or Downloads, macOS may also ask whether OmniLens can access that folder. Allow it: OmniLens has to read yay's folder to find your lenses, and it waits on "Checking for yay…" until you answer.
+
 ## How it works
 
-- **OmniLens starts a lens when you open it.** It runs `python3 <yay folder>/<lens>/<lens>.py`, waits for the lens's page on its port, and shows it in the window. Links that leave the lens open in your browser.
+- **OmniLens finds lenses when it opens.** It lists every folder in yay's folder that has a `lens.json`.
+- **It starts a lens when you open it.** It runs the lens's Python file, waits for the lens's page on its port, and shows it in the window. Links that leave the lens open in your browser.
 - **Stopping:** OmniLens stops the lens when you quit, and the lens also exits by itself if OmniLens crashes.
 - **Reuse:** a lens you started yourself in a terminal is reused and left running.
 - **Failures:** if a lens fails to start or stops, OmniLens shows the end of its log and a Try Again button. The full log is in `~/Library/Logs/OmniLens/`.

@@ -1,0 +1,14 @@
+{
+  "id": "starter",
+  "name": "Starter",
+  "symbol": "sparkles",
+  "tagline": "The smallest complete lens, to copy when you make your own.",
+  "summary": "One tool on Puck, yay's fastest brain. Copy this folder, then change its name, port, brain, prompt and page.",
+  "brain": "Puck · LFM2.5 8B-A1B · about 180 tokens a second",
+  "privacy": "Puck thinks on this Mac and Starter does no web search, so nothing you type leaves this Mac.",
+  "script": "starter.py",
+  "port": 8770,
+  "tools": [
+    { "name": "Explain it simply", "detail": "Name anything and get it explained as you would to a curious ten-year-old." }
+  ]
+}

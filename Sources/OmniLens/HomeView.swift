@@ -13,7 +13,11 @@ struct HomeView: View {
                     Text("Lenses").font(.title2.bold())
                     Text("Each lens is a small app that runs on yay's brains. Pick one to open it here.")
                         .foregroundStyle(.secondary)
-                    ForEach(Lens.all) { LensPanel(lens: $0) }
+                    ForEach(model.problems) { ProblemPanel(problem: $0) }
+                    ForEach(model.lenses) { LensPanel(lens: $0) }
+                    if model.lenses.isEmpty, let noLenses {
+                        Text(noLenses).fixedSize(horizontal: false, vertical: true).panel()
+                    }
                 }
                 howItWorks
             }
@@ -22,6 +26,14 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
         }
         .navigationTitle("Home")
+    }
+
+    private var noLenses: String? {
+        switch model.yay {
+        case .checking: nil
+        case .missing: "Lenses live in yay's folder, so they show here once yay is installed."
+        case .found(let yay): "No lenses in \(yay.folder.path) yet. Copy a lens's folder there, with its lens.json, then press Check Again."
+        }
     }
 
     private var header: some View {
@@ -43,11 +55,11 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("How OmniLens works").font(.title2.bold())
             Point(symbol: "folder", title: "A lens lives in yay's folder",
-                  text: "Triangulum is in yay/triangulum and Kepler in yay/kepler. Each borrows yay's brain list, LM Studio setup and downloader (Triangulum also its web search), so a lens only adds its own page and tools.")
+                  text: "Every folder there with a lens.json is a lens, such as yay/triangulum. To add one, copy its folder in and reopen OmniLens. A lens borrows yay's brain list, LM Studio setup and downloader, so it only adds its own page and tools.")
             Point(symbol: "power", title: "Opening a lens starts it",
                   text: "OmniLens starts a lens's local server the first time you open it, keeps it running while OmniLens is open and stops it when you quit, or if OmniLens crashes. A lens that was already running is reused and left running.")
             Point(symbol: "lock", title: "The thinking stays on this Mac",
-                  text: "yay's brains run in LM Studio on this Mac. Only web searches leave it, and each lens says which of its tools search. Kepler does no web search, so nothing you type or upload there leaves this Mac.")
+                  text: "yay's brains run in LM Studio on this Mac. Anything else a lens sends, such as web searches, is on its panel above, in the words of whoever made the lens.")
             Point(symbol: "checkmark.shield", title: "yay is checked every launch",
                   text: "OmniLens looks for the yay command in \(yayCandidates.joined(separator: ", ")), then on your shell's PATH, and needs yay.py beside it.")
         }
@@ -115,6 +127,21 @@ struct YayCheckPanel: View {
         case .found: Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.found).accessibilityLabel("Found")
         case .missing: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.missing).accessibilityLabel("Missing")
         }
+    }
+}
+
+/// A folder whose lens couldn't be listed, and what to fix.
+private struct ProblemPanel: View {
+    let problem: LensProblem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Can't use the folder “\(problem.folder)”", systemImage: "exclamationmark.triangle.fill")
+                .font(.headline)
+                .foregroundStyle(Theme.missing)
+            Text(problem.reason).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+        }
+        .panel()
     }
 }
 
